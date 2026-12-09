@@ -19,3 +19,44 @@ secrets:
   - name: app-db-superuser
     data:
       url: "~vault:Projects/dear-child/db:app-superuser-url~"
+
+cronjobs:
+  daily-facilities-etl:
+    schedule: "45 0 * * *"
+    command: ["node", "dist/etl/run-sync.js"]
+    env:
+      - name: ETL_SYNC_MODE
+        value: "daily"
+      - name: ETL_MAX_GEOCODE_PER_RUN
+        value: "200"
+
+  weekly-gov-etl:
+    schedule: "30 1 * * 0"
+    command: ["node", "dist/etl/run-sync.js"]
+    env:
+      - name: ETL_SYNC_MODE
+        value: "weekly"
+      - name: ETL_MAX_GEOCODE_PER_RUN
+        value: "200"
+
+  monthly-dictionaries-etl:
+    schedule: "0 2 1 * *"
+    command: ["node", "dist/etl/run-sync.js"]
+    env:
+      - name: ETL_SYNC_MODE
+        value: "monthly"
+
+  annual-privacy-nullifier-reset:
+    schedule: "0 3 31 8 *"
+    command:
+      - node
+      - -e
+      - |
+        const pg = require('pg');
+        (async () => {
+          const pool = new pg.Pool({ connectionString: process.env.DATABASE_ETL_URL });
+          await pool.query('UPDATE app_private.survey_submissions SET dedup_token = NULL WHERE school_year <= EXTRACT(YEAR FROM CURRENT_DATE)::SMALLINT;');
+          await pool.query('TRUNCATE TABLE app_private.auth_rate_limits;');
+          await pool.end();
+          console.log('Annual D-34 privacy reset completed: dedup_token cleared and auth_rate_limits truncated.');
+        })().catch((e) => { console.error(e); process.exit(1); });

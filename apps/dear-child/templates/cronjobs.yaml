@@ -1,0 +1,33 @@
+{{ range $key, $value := .Values.cronjobs }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $key }}
+spec:
+  schedule: {{ $value.schedule }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: job
+              image: {{ .Values.appImage | default "ghcr.io/hasadna/dear_child:latest" | quote }}
+              command: {{ $value.command | toYaml | nindent 16 }}
+              env: {{ $value.env | default dict | toYaml | nindent 16 }}
+              {{ include "app.common.env" . | indent 12 }}
+              resources:
+                requests:
+                  cpu: "200m"
+                  memory: "256Mi"
+                limits:
+                  memory: "1Gi"
+---
+{{ end }}
