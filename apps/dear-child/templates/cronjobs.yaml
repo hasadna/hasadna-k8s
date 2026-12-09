@@ -22,7 +22,7 @@ spec:
               image: {{ $.Values.appImage | default "ghcr.io/hasadna/dear_child:latest" | quote }}
               command: {{ $value.command | toYaml | nindent 16 }}
               env: {{ $value.env | default dict | toYaml | nindent 16 }}
-              {{ include "app.common.env" . | indent 12 }}
+              {{ include "app.common.env" . | indent 14 }}
               resources:
                 requests:
                   cpu: "200m"
