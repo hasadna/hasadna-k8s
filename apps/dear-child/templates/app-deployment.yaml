@@ -33,24 +33,7 @@ spec:
               value: "0.0.0.0"
             - name: FRONTEND_STATIC_DIR
               value: "/app/frontend/dist"
-            - name: DATABASE_PUBLIC_RO_URL
-              valueFrom:
-                secretKeyRef:
-                  name: db-app
-                  key: uri
-            - name: DATABASE_BACKEND_WRITE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: db-app
-                  key: uri
-            - name: DATABASE_ETL_URL
-              valueFrom:
-                secretKeyRef:
-                  name: db-app
-                  key: uri
-          envFrom:
-            - secretRef:
-                name: app
+          {{ include "app.common.env" . | indent 8 }}
           resources: {{ toYaml .Values.app.resources | nindent 12 }}
           readinessProbe:
             httpGet:
