@@ -2,18 +2,18 @@
     - name: DATABASE_PUBLIC_RO_URL
       valueFrom:
         secretKeyRef:
-          name: db-app
-          key: uri
+          name: app-db-superuser
+          key: url
     - name: DATABASE_BACKEND_WRITE_URL
       valueFrom:
         secretKeyRef:
-          name: db-app
-          key: uri
+          name: app-db-superuser
+          key: url
     - name: DATABASE_ETL_URL
       valueFrom:
         secretKeyRef:
-          name: db-app
-          key: uri
+          name: app-db-superuser
+          key: url
   envFrom:
     - secretRef:
         name: app
