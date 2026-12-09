@@ -60,3 +60,4 @@ cronjobs:
           await pool.end();
           console.log('Annual D-34 privacy reset completed: dedup_token cleared and auth_rate_limits truncated.');
         })().catch((e) => { console.error(e); process.exit(1); });
+    env: {}
