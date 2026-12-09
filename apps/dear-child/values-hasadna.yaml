@@ -12,10 +12,7 @@ app:
 secrets:
   - name: app
     data:
-      DATABASE_PUBLIC_RO_URL: "~vault:Projects/dear-child/db:public_ro_url~"
-      DATABASE_BACKEND_WRITE_URL: "~vault:Projects/dear-child/db:backend_write_url~"
-      DATABASE_ETL_URL: "~vault:Projects/dear-child/db:etl_url~"
-      SECRET_PEPPER: "~vault:Projects/dear-child/app:secret_pepper~"
-      QUOTA_PEPPER_SEPARATE: "~vault:Projects/dear-child/app:quota_pepper_separate~"
-      GOOGLE_CLIENT_ID: "~vault:Projects/dear-child/app:google_client_id~"
-      TURNSTILE_SECRET_KEY: "~vault:Projects/dear-child/app:turnstile_secret_key~"
+      SECRET_PEPPER: "~vault:Projects/dear-child/app:SECRET_PEPPER~"
+      QUOTA_PEPPER_SEPARATE: "~vault:Projects/dear-child/app:QUOTA_PEPPER_SEPARATE~"
+      GOOGLE_CLIENT_ID: "~vault:Projects/dear-child/google_oauth_client:id~"
+      TURNSTILE_SECRET_KEY: "~vault:Projects/dear-child/app:TURNSTILE_SECRET_KEY~"
