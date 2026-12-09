@@ -41,6 +41,7 @@ data:
             - argocd-openbus-admins
             - argocd-meirim-admins
             - argocd-knesset-mk-tracking-admins
+            - argocd-dear-child-admins
       - type: github
         id: github-kubectl-readonly
         name: Readonly GitHub for Kubectl - use this only if you need read only access via kubectl

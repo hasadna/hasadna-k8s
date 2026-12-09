@@ -30,6 +30,10 @@ data:
     p, role:knesset-mk-tracking-admin, exec, create, knesset-mk-tracking/*, allow
     p, role:knesset-mk-tracking-admin, logs, get, knesset-mk-tracking/*, allow
     
+    p, role:dear-child-admins, applications, *, dear-child/*, allow
+    p, role:dear-child-admins, exec, create, dear-child/*, allow
+    p, role:dear-child-admins, logs, get, dear-child/*, allow
+    
     g, hasadna:argocd-admins, role:admin
     g, hasadna:argocd-leafy-admins, role:leafy-admin
     g, hasadna:argocd-dear-diary-admins, role:dear-diary-admin
@@ -38,3 +42,4 @@ data:
     g, hasadna:argocd-openbus-admins, role:openbus-admin
     g, hasadna:argocd-meirim-admins, role:meirim-admin
     g, hasadna:argocd-knesset-mk-tracking-admins, role:knesset-mk-tracking-admin
+    g, hasadna:argocd-dear-child-admins, role:dear-child-admins

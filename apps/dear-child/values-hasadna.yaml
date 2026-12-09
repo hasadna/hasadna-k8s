@@ -61,3 +61,12 @@ cronjobs:
           console.log('Annual D-34 privacy reset completed: dedup_token cleared and auth_rate_limits truncated.');
         })().catch((e) => { console.error(e); process.exit(1); });
     env: {}
+
+
+ingresses:
+  - name: app
+    ssl: true
+    rules:
+      - host: "dear-child.hasadna.org.il"
+        serviceName: app
+        servicePort: 3000
