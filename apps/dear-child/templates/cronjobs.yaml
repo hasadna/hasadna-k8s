@@ -21,8 +21,8 @@ spec:
             - name: job
               image: {{ $.Values.appImage | default "ghcr.io/hasadna/dear_child:latest" | quote }}
               command: {{ $value.command | toYaml | nindent 16 }}
-              env: {{ $value.env | toYaml | nindent 16 }}
-              {{ include "app.common.env" . | indent 14 }}
+              env: {{ if $value.env }}{{ $value.env | toYaml | nindent 16 }}{{ end }}
+              {{ include "app.common.env" . | indent 12 }}
               resources:
                 requests:
                   cpu: "200m"
