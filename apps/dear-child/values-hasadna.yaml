@@ -16,3 +16,6 @@ secrets:
       QUOTA_PEPPER_SEPARATE: "~vault:Projects/dear-child/app:QUOTA_PEPPER_SEPARATE~"
       GOOGLE_CLIENT_ID: "~vault:Projects/dear-child/google_oauth_client:id~"
       TURNSTILE_SECRET_KEY: "~vault:Projects/dear-child/app:TURNSTILE_SECRET_KEY~"
+  - name: app-db-superuser
+    data:
+      url: "~vault:Projects/dear-child/db:app-superuser-url~"
