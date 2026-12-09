@@ -6,8 +6,8 @@ spec:
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
-    name: hasadna
-    major: 18
+    name: postgis
+    major: 19
   instances: 1
   storage:
     pvcTemplate:

@@ -1,0 +1,9 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ClusterImageCatalog
+metadata:
+  name: postgis
+spec:
+  images:
+    - major: 19
+      # Updated Dec 9, 2026 from https://github.com/cloudnative-pg/postgis-containers/blob/main/image-catalogs/postgis-standard-trixie.yaml
+      image: ghcr.io/cloudnative-pg/postgis:19.0-3.7.0-202612071010-standard-trixie@sha256:e7a7dc8361222d1d402719d4cbe461a655cfc35ae13b6c90db883f5ecaf773ba
