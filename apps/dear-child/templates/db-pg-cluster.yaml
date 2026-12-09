@@ -23,7 +23,5 @@ spec:
           app.kubernetes.io/name: hasadna-pv-dear-child-db2
           app.kubernetes.io/managed-by: terraform-hasadna-rke2-storage
   enableSuperuserAccess: true
-  superuserSecret:
-    name: db-superuser
   monitoring:
     enablePodMonitor: true
