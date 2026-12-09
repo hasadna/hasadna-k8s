@@ -22,5 +22,5 @@ spec:
             - -c
             - "node dist/db/migrate.js && node dist/db/seed-dictionaries.js"
           env:
-          {{ include "app.common.env" . | indent 10 }}
+          {{ include "app.common.env" . | indent 8 }}
 {{ end }}
