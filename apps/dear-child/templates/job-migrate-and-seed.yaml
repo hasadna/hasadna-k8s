@@ -22,5 +22,22 @@ spec:
             - -c
             - "node dist/db/migrate.js && node dist/db/seed-dictionaries.js"
           env:
-          {{ include "app.common.env" . | indent 8 }}
+            - name: DATABASE_PUBLIC_RO_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-superuser
+                  key: uri
+            - name: DATABASE_BACKEND_WRITE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-superuser
+                  key: uri
+            - name: DATABASE_ETL_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-superuser
+                  key: uri
+          envFrom:
+            - secretRef:
+                name: app
 {{ end }}
