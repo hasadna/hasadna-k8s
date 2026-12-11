@@ -1,5 +1,5 @@
 backendImage: ghcr.io/hasadna/open-bus-backend/open-bus-backend:48602d50804d3004f65605ab0732778cb8ac7028
-mapSearchImage: ghcr.io/hasadna/open-bus-map-search/open-bus-map-search:b197260732b0af74451a1a6580e48aca39409d70
+mapSearchImage: ghcr.io/hasadna/open-bus-map-search/open-bus-map-search:26b16a924ae2a4dfd9d8bd318ff24a705133783b
 pipelinesImage: ghcr.io/hasadna/open-bus-pipelines/open-bus-pipelines:947b176a040c918590fcfd33f9e3b2a27b58ad6c
 ridesHistoryImage: ghcr.io/hasadna/open-bus-rides-history:0e3f80e056ec3d08c19e913f8764490a8347cb13
 siriEtlImage: docker.pkg.github.com/hasadna/open-bus-siri-etl/open-bus-siri-etl:3f1a0c70f024e93a882ebe36f3f42ffb2bca7818
