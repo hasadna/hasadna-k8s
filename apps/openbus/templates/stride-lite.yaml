@@ -1,0 +1,149 @@
+{{- define "stride-lite.jobs-env" }}
+- name: CH_PASSWORD
+  valueFrom: {"secretKeyRef": {"name": "stride-lite", "key": "CH_STRIDE_PASSWORD"}}
+- name: CH_CLIENT
+  value: {{ printf "%s --user stride --password $(CH_PASSWORD)" (printf "clickhouse client --host %s" .Values.strideLite.clickhouseHost) | quote }}
+- name: AWS_ACCESS_KEY_ID
+  valueFrom: {"secretKeyRef": {"name": "stride-lite", "key": "AWS_ACCESS_KEY_ID"}}
+- name: AWS_SECRET_ACCESS_KEY
+  valueFrom: {"secretKeyRef": {"name": "stride-lite", "key": "AWS_SECRET_ACCESS_KEY"}}
+- name: BACKUP_URL
+  value: {{ .Values.strideLite.backupUrl | quote }}
+- name: BACKUP_PUBLISH
+  value: {{ .Values.strideLite.backupPublish | quote }}
+- name: FIRST_LOAD_STATE
+  value: /var/lib/stride-lite/first-load.state
+{{- end }}
+{{- if .Values.strideLite.enabled }}
+# stride-lite (https://github.com/NoamGaash/stride-lite): the Stride API on
+# ClickHouse. ClickHouse runs alone on a Kamatera server on the internal network
+# (hasadna-iac modules/openbus/stride_lite.tf); everything here runs from one image.
+{{- $ch := printf "http://%s:8123" .Values.strideLite.clickhouseHost }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stride-lite-api
+spec:
+  selector:
+    matchLabels:
+      app: stride-lite-api
+  replicas: 1
+  revisionHistoryLimit: 5
+  template:
+    metadata:
+      labels:
+        app: stride-lite-api
+    spec:
+      containers:
+        - name: api
+          image: {{ .Values.strideLiteImage | quote }}
+          resources: {{ toYaml .Values.strideLite.apiResources | nindent 12 }}
+          env:
+            - name: CH_URL
+              value: {{ $ch | quote }}
+            - name: CH_USER
+              value: api
+            - name: CH_PASSWORD
+              valueFrom: {"secretKeyRef": {"name": "stride-lite", "key": "CH_API_PASSWORD"}}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stride-lite-api
+spec:
+  selector:
+    app: stride-lite-api
+  ports:
+    - name: "80"
+      port: 80
+      targetPort: 8080
+---
+# The schema and the ingest jobs, one writer at a time. The enrichment mints ids
+# as max(id) + row_number(), so two writers at once hand one id to two rows:
+# the migrations finish in the init container before the jobs start, the jobs
+# share this pod's locks (scripts/schedule.sh), and Recreate stops the old
+# version's pod before the new one starts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stride-lite-jobs
+spec:
+  selector:
+    matchLabels:
+      app: stride-lite-jobs
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: stride-lite-jobs
+    spec:
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        fsGroup: 1000
+      initContainers:
+        - name: migrations
+          image: {{ .Values.strideLiteImage | quote }}
+          workingDir: /app
+          command: [scripts/apply-all.sh]
+          env: {{- include "stride-lite.jobs-env" . | nindent 12 }}
+      containers:
+        - name: jobs
+          image: {{ .Values.strideLiteImage | quote }}
+          workingDir: /app
+          command: [scripts/schedule.sh]
+          resources: {{ toYaml .Values.strideLite.jobsResources | nindent 12 }}
+          env: {{- include "stride-lite.jobs-env" . | nindent 12 }}
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/stride-lite
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: stride-lite-jobs
+---
+# Filled from Vault by the plugin; Projects/OBus/stride-lite is written by hasadna-iac.
+kind: Secret
+apiVersion: v1
+metadata:
+  name: stride-lite
+type: Opaque
+data:
+  CH_API_PASSWORD: "~vault:Projects/OBus/stride-lite:clickhouse_api_password~"
+  CH_STRIDE_PASSWORD: "~vault:Projects/OBus/stride-lite:clickhouse_stride_password~"
+  AWS_ACCESS_KEY_ID: "~vault:Projects/OBus/stride-lite:aws_access_key_id~"
+  AWS_SECRET_ACCESS_KEY: "~vault:Projects/OBus/stride-lite:aws_secret_access_key~"
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: stride-lite-api
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      ~iac:openbus-ingress-nginx-configuration-snippet~
+    nginx.ingress.kubernetes.io/denylist-source-range: |
+      ~iac:openbus-ingress-nginx-denylist-source-range~
+spec:
+  rules:
+    - host: "~iac:ingress-open-bus-api~"
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: stride-lite-api
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - "~iac:ingress-open-bus-api~"
+      secretName: stride-lite-api-cert
+{{- end }}
