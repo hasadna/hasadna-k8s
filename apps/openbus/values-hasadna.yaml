@@ -68,6 +68,18 @@ legacy:
   gtfsCollectorResources: {"requests": {"cpu": "500m", "memory": "500Mi"}, "limits": {"memory": "2000Mi"}}
   nfsPath: "/openbus/legacy/openbus"
 
+# stride-lite: templates/stride-lite.yaml. Off until its server exists
+# (hasadna-iac modules/openbus/stride_lite.tf) and Vault holds its secrets.
+strideLite:
+  enabled: false
+  clickhouseHost: "~iac:stride-lite-clickhouse-ip~"
+  # The first load restores the backup stride-lite already publishes, then
+  # publishes its own copy to Hasadna's bucket for every later restore.
+  backupUrl: "s3://stride-lite-backup-621816331709/full/"
+  backupPublish: "s3://openbus-clickhouse-backup/full/"
+  apiResources: {"requests": {"cpu": "200m", "memory": "300Mi"}, "limits": {"memory": "1000Mi"}}
+  jobsResources: {"requests": {"cpu": "100m", "memory": "200Mi"}, "limits": {"memory": "1000Mi"}}
+
 mapSearchResources: {"requests": {"cpu": "50m", "memory": "50Mi"}, "limits": {"memory": "200Mi"}}
 
 secrets:
