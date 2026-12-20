@@ -15,6 +15,12 @@ spec:
       containers:
       - name: server
         image: {{ .Values.serverImage | quote }}
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          periodSeconds: 5
+          timeoutSeconds: 2
         resources:
           requests:
             cpu: "25m"
