@@ -11,8 +11,6 @@
   value: {{ .Values.strideLite.backupUrl | quote }}
 - name: BACKUP_PUBLISH
   value: {{ .Values.strideLite.backupPublish | quote }}
-- name: FIRST_LOAD_STATE
-  value: /var/lib/stride-lite/first-load.state
 {{- end }}
 {{- if .Values.strideLite.enabled }}
 # stride-lite (https://github.com/NoamGaash/stride-lite): the Stride API on
@@ -85,8 +83,6 @@ spec:
         app: stride-lite-jobs
     spec:
       terminationGracePeriodSeconds: 60
-      securityContext:
-        fsGroup: 1000
       initContainers:
         - name: migrations
           image: {{ .Values.strideLiteImage | quote }}
@@ -100,13 +96,6 @@ spec:
           command: [scripts/schedule.sh]
           resources: {{ toYaml .Values.strideLite.jobsResources | nindent 12 }}
           env: {{- include "stride-lite.jobs-env" . | nindent 12 }}
-          volumeMounts:
-            - name: state
-              mountPath: /var/lib/stride-lite
-      volumes:
-        - name: state
-          persistentVolumeClaim:
-            claimName: stride-lite-jobs
 ---
 # Filled from Vault by the plugin; Projects/OBus/stride-lite is written by hasadna-iac.
 kind: Secret
