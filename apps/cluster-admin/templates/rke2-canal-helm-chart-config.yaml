@@ -7,3 +7,8 @@ spec:
   valuesContent: |-
     egressGateway:
       enabled: true
+    flannel:
+      # Kamatera LAN. The default route uses eth0 (WAN), even with private node-ip.
+      iface: eth1
+      # Smallest underlay MTU. VXLAN subtracts 50 for the 1450-byte pod network.
+      mtu: 1500
