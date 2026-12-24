@@ -1,8 +1,12 @@
 {{- define "stride-lite.jobs-env" }}
-- name: CH_PASSWORD
+# clickhouse client reads its user and password from the environment, which
+# keeps the password off every command line.
+- name: CLICKHOUSE_USER
+  value: stride
+- name: CLICKHOUSE_PASSWORD
   valueFrom: {"secretKeyRef": {"name": "stride-lite", "key": "CH_STRIDE_PASSWORD"}}
 - name: CH_CLIENT
-  value: {{ printf "%s --user stride --password $(CH_PASSWORD)" (printf "clickhouse client --host %s" .Values.strideLite.clickhouseHost) | quote }}
+  value: {{ printf "clickhouse client --host %s" .Values.strideLite.clickhouseHost | quote }}
 - name: AWS_ACCESS_KEY_ID
   valueFrom: {"secretKeyRef": {"name": "stride-lite", "key": "AWS_ACCESS_KEY_ID"}}
 - name: AWS_SECRET_ACCESS_KEY
@@ -98,6 +102,9 @@ spec:
           env: {{- include "stride-lite.jobs-env" . | nindent 12 }}
 ---
 # Filled from Vault by the plugin; Projects/OBus/stride-lite is written by hasadna-iac.
+# Here rather than in `secrets:` in the values so that, like everything else of
+# stride-lite's, it is rendered only once strideLite.enabled is set, and so only
+# after hasadna-iac has written the path.
 kind: Secret
 apiVersion: v1
 metadata:
