@@ -1,0 +1,29 @@
+# stride-lite's ClickHouse server, hasadna-iac modules/openbus/stride_lite.tf:
+# the node's own metrics, and ClickHouse's.
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: stride-lite-node
+  labels:
+    release: monitoring
+spec:
+  jobName: stride-lite-node
+  staticConfigs:
+    - targets:
+        - 172.16.0.17:9100
+      labels:
+        app: stride-lite-node
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: stride-lite-clickhouse
+  labels:
+    release: monitoring
+spec:
+  jobName: stride-lite-clickhouse
+  staticConfigs:
+    - targets:
+        - 172.16.0.17:9363
+      labels:
+        app: stride-lite-clickhouse
