@@ -1,2 +1,2 @@
 clientImage: ghcr.io/hasadna/meirim/meirim-client:56ee2a8b4106b70dd5d4d529c0fca53e4d0a7b4e
-serverImage: ghcr.io/hasadna/meirim/meirim-server:2eaadc57bda9803b6906f9acd9b56b9f0247def6
+serverImage: ghcr.io/hasadna/meirim/meirim-server:e739eb74a523173ef690ec494d26b77f952ac2d9
